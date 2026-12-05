@@ -38,13 +38,14 @@ $biens = $stmt->fetchAll();
 $csrf = genererCsrf();
 require __DIR__ . '/includes/header.php';
 ?>
+
 <div class="page-header">
     <h1>Biens immobiliers</h1>
     <a href="<?= BASE_PATH ?>/admin/bien-edit.php" class="btn-primary">+ Ajouter un bien</a>
 </div>
 
 <?php if (isset($_GET['msg'])): ?>
-    <div class="alert-success">Operation effectuee.</div>
+    <div class="alert-success">Opération effectuée.</div>
 <?php endif; ?>
 
 <?php if (empty($biens)): ?>
@@ -52,24 +53,38 @@ require __DIR__ . '/includes/header.php';
 <?php else: ?>
 <table class="admin-table">
     <thead>
-        <td><img src="<?= e($b['image'] ?? BASE_PATH . '/assets/img/placeholder.jpg') ?>" width="60"></td>
+        <tr>
+            <th>Image</th>
+            <th>Titre</th>
+            <th>Type</th>
+            <th>Transaction</th>
+            <th>Prix</th>
+            <th>Statut</th>
+            <th>Actions</th>
+        </tr>
     </thead>
     <tbody>
         <?php foreach ($biens as $b): ?>
         <tr>
-            <td><img src="<?= e($b['image'] ?? BASE_PATH . '/assets/img/placeholder.jpg') ?>" width="60"></td>
+            <td>
+                <?php if (!empty($b['image'])): ?>
+                    <img src="<?= BASE_PATH ?>/public/assets/img/uploads/<?= e($b['image']) ?>" width="60" style="border-radius:4px; object-fit:cover;">
+                <?php else: ?>
+                    <img src="<?= BASE_PATH ?>/public/assets/img/placeholder.png" width="60" style="border-radius:4px;">
+                <?php endif; ?>
+            </td>
             <td><?= e($b['titre']) ?></td>
             <td><?= e($b['type_bien']) ?></td>
             <td><?= e($b['transaction_type']) ?></td>
             <td><?= number_format((float)$b['prix'], 0, ',', ' ') ?> DH</td>
-            <td><span class="badge"><?= $b['publie'] ? 'Publie' : 'Brouillon' ?></span></td>
+            <td><span class="badge"><?= $b['publie'] ? 'Publié' : 'Brouillon' ?></span></td>
             <td>
                 <a href="<?= BASE_PATH ?>/admin/bien-edit.php?id=<?= (int)$b['id'] ?>" class="link-btn">Éditer</a>
                 <form method="POST" style="display:inline">
                     <input type="hidden" name="csrf_token" value="<?= e($csrf) ?>">
                     <input type="hidden" name="id" value="<?= (int)$b['id'] ?>">
                     <input type="hidden" name="action" value="toggle">
-                    <button type="submit" class="link-btn"><?= $b['publie'] ? 'Depublier' : 'Publier' ?></button>
+                    <button type="submit" class="link-btn"><?= $b['publie'] ? 'Dépublier' : 'Publier' ?></button>
                 </form>
                 <form method="POST" style="display:inline" onsubmit="return confirm('Supprimer ?')">
                     <input type="hidden" name="csrf_token" value="<?= e($csrf) ?>">

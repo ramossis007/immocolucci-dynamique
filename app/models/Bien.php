@@ -35,6 +35,10 @@ class Bien {
         if (!empty($filtres['vedette'])) {
             $sql .= " AND b.vedette = 1";
         }
+        if (!empty($filtres['categorie'])) {
+    $sql .= " AND b.categorie = :categorie";
+    $params['categorie'] = $filtres['categorie'];
+        }
 
         $sql .= " ORDER BY b.vedette DESC, b.created_at DESC LIMIT :limite OFFSET :offset";
 
@@ -70,6 +74,10 @@ class Bien {
         }
         if (!empty($filtres['vedette'])) {
             $sql .= " AND b.vedette = 1";
+        }
+        if (!empty($filtres['categorie'])) {
+            $sql .= " AND b.categorie = :categorie";
+            $params['categorie'] = $filtres['categorie'];
         }
 
         $stmt = $this->pdo->prepare($sql);
@@ -117,4 +125,14 @@ class Bien {
         }
         return $slug;
     }
+    public function getVedette(): ?array {
+    $stmt = $this->pdo->query(
+        "SELECT b.*, 
+        (SELECT chemin FROM medias m JOIN biens_medias bm ON m.id = bm.media_id WHERE bm.bien_id = b.id AND bm.est_principale = 1 LIMIT 1) AS image_principale
+        FROM biens b 
+        WHERE b.publie = 1 AND b.vedette = 1 
+        ORDER BY b.created_at DESC LIMIT 1"
+    );
+    return $stmt->fetch() ?: null;
+}
 }

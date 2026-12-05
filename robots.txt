@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+# On demande à Google de ne pas indexer les pages d'administration
+Disallow: /admin/
+Disallow: /app/
+
+# On indique où se trouve le sitemap
+Sitemap: https://www.immocolucci.com/sitemap.xml

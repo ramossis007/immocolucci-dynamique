@@ -1,6 +1,7 @@
 <?php
+
 function slugify(string $text): string {
-    // Table de conversion des accents
+    // ... (votre code slugify existant)
     $accents = [
         'à'=>'a','â'=>'a','ä'=>'a','á'=>'a','ã'=>'a','å'=>'a',
         'è'=>'e','é'=>'e','ê'=>'e','ë'=>'e',
@@ -26,8 +27,12 @@ function formatPrix(float $prix): string {
     return number_format($prix, 0, ',', ' ') . ' DH';
 }
 
-function redirect(string $url): void {
-    header("Location: $url");
+// ⚠️ UNE SEULE FONCTION REDIRECT
+function redirect(string $url, int $code = 302): void {
+    if (!headers_sent()) {
+        http_response_code($code);
+        header('Location: ' . $url);
+    }
     exit;
 }
 
@@ -36,4 +41,57 @@ function jsonResponse(array $data, int $code = 200): void {
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode($data, JSON_UNESCAPED_UNICODE);
     exit;
+}
+
+function e(?string $value): string {
+    return htmlspecialchars($value ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function url(string $path = ''): string {
+    return rtrim(BASE_PATH, '/') . '/' . ltrim($path, '/');
+}
+
+function asset(string $path): string {
+    return url('assets/' . ltrim($path, '/'));
+}
+
+function img(string $src, string $alt, bool $priority = false, ?int $width = null, ?int $height = null): string {
+    $attrs = sprintf(
+        'loading="%s" fetchpriority="%s" decoding="async"',
+        $priority ? 'eager' : 'lazy',
+        $priority ? 'high'  : 'auto'
+    );
+    if ($width !== null && $height !== null) {
+        $attrs .= sprintf(' width="%d" height="%d"', $width, $height);
+    }
+    return sprintf('<img src="%s" alt="%s" %s>', e(asset($src)), e($alt), $attrs);
+}
+function security_headers(): void {
+    if (headers_sent()) return;
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: SAMEORIGIN');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header('Permissions-Policy: geolocation=(), microphone=(), camera=()');
+}
+
+function imageUrl(?string $filename): string {
+    // Image par défaut si la base de données est vide
+    $placeholder = BASE_PATH . '/public/assets/img/placeholder.png';
+    
+    if (empty($filename)) {
+        return $placeholder;
+    }
+
+    // Si c'est déjà un lien internet complet (ex: https://...)
+    if (preg_match('#^https?://#i', $filename)) {
+        return $filename;
+    }
+
+    // Si le chemin commence par un slash, on l'utilise tel quel
+    if (strpos($filename, '/') === 0) {
+        return BASE_PATH . '/public' . $filename;
+    }
+
+    // Sinon, on ajoute le chemin de base du dossier d'upload défini dans config.php
+    return BASE_PATH . '/public/assets/img/uploads/' . ltrim($filename, '/');
 }

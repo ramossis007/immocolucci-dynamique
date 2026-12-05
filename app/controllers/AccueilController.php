@@ -1,24 +1,17 @@
 <?php
 class AccueilController {
-    public function index() {
+    public function index(): void {
         $bienModel = new Bien();
-
-        // 1. Récupérer les biens en vedette (max 6)
-        $biensVedette = $bienModel->getAll(['vedette' => 1], 6);
-
-        // 2. Récupérer tous les biens publiés (max 12)
-        $tousLesBiens = $bienModel->getAll([], 12);
-
-        // 3. Fusionner : vedettes d'abord, puis les autres
-        $idsVedette = array_column($biensVedette, 'id');
-        $autres = array_filter($tousLesBiens, function($b) use ($idsVedette) {
-            return !in_array($b['id'], $idsVedette);
-        });
-
-        $biens = array_merge($biensVedette, $autres);
-        // Limiter à 8 biens affichés
-        $biens = array_slice($biens, 0, 8);
-
+        
+        // 👇 LE FILTRE MAGIQUE : On ne prend QUE les biens de l'agence
+        $biens = $bienModel->getAll(['categorie' => 'immobilier'], 3, 0); 
+        
+        $bienVedette = $bienModel->getVedette(); 
+        
+        // Récupération de l'image de fond (si configurée)
+        $pdo = Database::getInstance()->getPdo();
+        $heroImage = $pdo->query("SELECT setting_value FROM settings WHERE setting_key = 'hero_image'")->fetchColumn();
+        
         require __DIR__ . '/../views/pages/accueil.php';
     }
 }

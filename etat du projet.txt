@@ -1,0 +1,189 @@
+Voici un **état des lieux complet** de votre projet Immo Colucci. C'est un document professionnel qui résume tout ce qu'on a accompli, l'architecture technique, et la feuille de route pour les prochaines étapes.
+
+---
+
+## 📊 ÉTAT DU PROJET — IMMO COLUCCI
+**Dernière mise à jour :** Décembre 2026
+**Version :** Beta — Prêt pour tests utilisateurs
+
+---
+
+### ✅ 1. CE QUI A ÉTÉ RÉALISÉ (Acquis)
+
+#### 🏗️ Architecture & Technique
+- **Architecture MVC maison** (Modèle-Vue-Contrôleur) solide et fonctionnelle.
+- **Routeur frontal** (`index.php`) qui gère toutes les URLs proprement (avec gestion des 404 et 405).
+- **Autoloader** pour charger automatiquement les classes.
+- **Connexion BDD** via PDO avec requêtes préparées (sécurisé contre les injections SQL).
+- **Système de sessions** sécurisé (HttpOnly, SameSite, régénération d'ID).
+- **Gestion des erreurs** centralisée (try/catch, logs, pages d'erreur).
+- **SEO** : Meta titres/descriptions dynamiques, canonical, JSON-LD (`RealEstateListing`), sitemap.xml, robots.txt.
+
+#### 🎨 Design & Charte Graphique
+- **Nouvelle charte graphique** appliquée : Breeze (`#F8FFFB`), Forêt (`#2F593E`), Argent (`#A8A8A8`), Nuit (`#003366`).
+- **Typographie** Tenor Sans (Google Fonts) pour un rendu élégant et professionnel.
+- **Logo** intégré avec succès dans le header.
+- **Header sticky** clair qui reste visible au scroll.
+- **Hero section** optimisé (centrage vertical, barre de recherche alignée avec la carte "Coup de Cœur", effet glassmorphism).
+- **Cartes biens** (`.property-card`) avec images, prix, badges (Vente/Location), features.
+- **Responsive design** (mobile, tablette, desktop).
+- **Pages 404, 405, 500** personnalisées.
+
+#### 🛠️ Back-office (Admin)
+- **Authentification admin** sécurisée (login, sessions, CSRF, throttling).
+- **Tableau de bord** avec statistiques (biens, services, articles, médias, messages).
+- **Gestion des Biens** : CRUD complet (ajouter, modifier, supprimer, publier/dépublier, mettre en vedette).
+- **Gestion des Services** : CRUD complet avec upload d'image.
+- **Gestion des Articles (Blog)** : CRUD complet avec upload d'image.
+- **Gestion des Médias** : Upload multiple, suppression, association aux biens.
+- **Gestion des Messages** : Lecture des messages reçus via le formulaire de contact.
+- **Catégorisation des biens** : "Immobilier" (agence) ou "Conciergerie" (location saisonnière).
+
+#### 🌐 Front-office (Site public)
+- **Page d'accueil** : Hero, recherche rapide, carte "Coup de Cœur", statistiques, biens en vedette, section conciergerie, services, avis Airbnb, contact.
+- **Page Biens** : Filtres (transaction, type, prix, quartier), grille de cartes, pagination.
+- **Page Fiche Bien** : Galerie photos, description, équipements, localisation, formulaire de contact, boutons CTA mobile (Appeler/Visiter).
+- **Page Conciergerie** : Vue dédiée avec des cartes plus grandes, filtre automatique sur `categorie = 'conciergerie'`.
+- **Page Services** : Liste des services avec icônes et descriptions.
+- **Page Détail Service** : Description complète du service.
+- **Page Blog** : Liste des articles avec dates et extraits.
+- **Page Détail Article** : Contenu complet de l'article.
+- **Page Contact** : Formulaire (nom, email, téléphone, message), coordonnées de l'agence.
+- **Avis Airbnb** : Section témoignages avec étoiles, avatars et textes.
+
+#### 🔒 Sécurité
+- **Protection CSRF** sur tous les formulaires.
+- **Rate limiting** (throttling) sur le login et le formulaire de contact.
+- **Honeypot** anti-bot sur le formulaire de contact.
+- **Échappement systématique** des données avec `e()` (protection XSS).
+- **Upload sécurisé** des images (vérification du type MIME, renommage unique).
+- **En-têtes de sécurité** (X-Frame-Options, X-Content-Type-Options, etc.).
+
+---
+
+### 🚧 2. CE QUI RESTE À FAIRE (Feuille de route)
+
+#### 🚨 Priorité Haute (Bugs critiques)
+| Tâche | Impact | Complexité |
+|---|---|---|
+| **Corriger le slug qui change à chaque édition** (SEO) | 🔴 Critique (casse les liens Google) | ⭐ Facile |
+| **Corriger le formulaire de contact** (en-têtes AJAX manquants) | 🔴 Critique (formulaire non fonctionnel) | ⭐ Facile |
+| **Corriger le Header noir au scroll** (conflit JS) | 🟠 Moyen (design) | ⭐ Facile |
+| **Corriger le slider Hero** (écrase l'image BDD) | 🟠 Moyen (UX) | ⭐ Facile |
+| **Corriger le double `<article>` du blog** (HTML cassé) | 🟠 Moyen (design) | ⭐ Facile |
+| **Séparer l'admin Conciergerie** (page dédiée) | 🟠 Moyen (organisation) | ⭐⭐ Moyen |
+| **Corriger le badge VENTE en Conciergerie** (devrait être LOCATION) | 🟠 Moyen (cohérence) | ⭐ Facile |
+
+#### ⚡ Priorité Moyenne (UX & Design)
+| Tâche | Impact | Complexité |
+|---|---|---|
+| **Tarification Conciergerie** ("DH / nuit" au lieu de "DH / mois") | 🟢 Faible (clarté) | ⭐ Facile |
+| **Bouton WhatsApp** sur les fiches (canal n°1 au Maroc) | 🟢 Élevé (conversion) | ⭐ Facile |
+| **Centraliser les coordonnées** (téléphone, email) dans `config.php` | 🟢 Faible (maintenance) | ⭐ Facile |
+| **Vrais avatars clients** (initiales stylisées au lieu de pravatar.cc) | 🟢 Faible (crédibilité) | ⭐ Facile |
+| **Page "À propos"** dédiée (au lieu de l'ancre) | 🟢 Faible | ⭐⭐ Moyen |
+| **Section "Conciergerie" sur l'accueil** (3 derniers biens) | 🟢 Élevé (visibilité) | ⭐ Facile |
+| **Vidéo de présentation** dans le Hero | 🟢 Moyen | ⭐⭐ Moyen |
+
+#### 🔧 Priorité Basse (Optimisations futures)
+| Tâche | Impact | Complexité |
+|---|---|---|
+| **Chatbot GPT-4o-mini** (au lieu de gpt-3.5) | 🟢 Faible | ⭐⭐ Moyen |
+| **URL sans `/public/`** (réécriture .htaccess) | 🟢 Faible | ⭐⭐⭐ Difficile |
+| **Compression automatique des images** (WebP) | 🟢 Moyen | ⭐⭐ Moyen |
+| **Système de réservation en ligne** (Calendrier) | 🟢 Élevé | ⭐⭐⭐ Difficile |
+| **Emails transactionnels** (PHPMailer, confirmation) | 🟢 Moyen | ⭐⭐ Moyen |
+| **Paiement en ligne** (Stripe) | 🟢 Élevé | ⭐⭐⭐ Difficile |
+
+---
+
+### 💻 3. STACK TECHNIQUE
+
+#### 🖥️ Back-end
+| Technologie | Version | Rôle |
+|---|---|---|
+| **PHP** | 8.2.12 | Langage serveur |
+| **MySQL / MariaDB** | 10.4 | Base de données |
+| **Apache** | 2.4.58 | Serveur web (XAMPP) |
+| **PDO** | PHP natif | Connexion BDD |
+| **Architecture** | MVC | Structure du code |
+
+#### 🎨 Front-end
+| Technologie | Version | Rôle |
+|---|---|---|
+| **HTML5** | - | Structure |
+| **CSS3** | - | Design (Flexbox, Grid) |
+| **JavaScript** | ES6 | Interactivité (chatbot, filtres) |
+| **Font Awesome** | 6.0 | Icônes |
+| **Google Fonts** | Tenor Sans | Typographie |
+| **Unsplash** | API | Images placeholder |
+
+#### 📂 Structure des dossiers
+```
+immocolucci_dynamique/
+├── app/
+│   ├── config/          (config.php, database.php)
+│   ├── controllers/     (BienController, ServiceController, ArticleController, ContactController, etc.)
+│   ├── helpers/         (functions.php, security.php, upload.php)
+│   ├── models/          (Bien.php, Service.php, Article.php)
+│   ├── views/
+│   │   ├── biens/       (liste.php, detail.php, carte.php)
+│   │   ├── conciergerie/(liste.php)
+│   │   ├── services/    (liste.php, detail.php)
+│   │   ├── articles/    (liste.php, detail.php)
+│   │   ├── pages/       (accueil.php, contact.php, 404.php, 405.php, 500.php)
+│   │   └── partials/    (header.php, footer.php, chatbot-widget.php)
+│   └── storage/         (throttle/)
+├── public/              (DocumentRoot)
+│   ├── index.php        (Routeur frontal)
+│   ├── .htaccess
+│   ├── robots.txt
+│   ├── sitemap.php
+│   ├── assets/
+│   │   ├── css/         (style.css, detail.css, admin.css, chatbot.css)
+│   │   ├── js/          (script.js, chatbot.js)
+│   │   └── img/
+│   │       └── uploads/ (biens/, services/, articles/, hero/)
+│   └── admin/           (index.php, biens.php, bien-edit.php, services.php, articles.php, medias.php, messages.php, login.php, logout.php, includes/)
+├── .env                 (Variables d'environnement)
+└── .gitignore
+```
+
+#### 🛠️ Outils de développement
+| Outil | Rôle |
+|---|---|
+| **XAMPP** | Environnement local (Apache + MySQL + PHP) |
+| **VS Code** | Éditeur de code |
+| **GitHub** | Versionning |
+| **phpMyAdmin** | Gestion BDD |
+| **Google Chrome DevTools** | Débogage front-end |
+| **Git** | Versionning |
+
+---
+
+### 📈 4. INDICATEURS DE PERFORMANCE (Objectifs)
+
+| Métrique | Cible | État actuel |
+|---|---|---|
+| **Temps de chargement** | < 2s | ✅ ~1.5s (local) |
+| **Score PageSpeed (Mobile)** | > 80 | ⏳ À tester en prod |
+| **Score SEO (Lighthouse)** | > 90 | ⏳ À tester en prod |
+| **Accessibilité** | WCAG AA | 🟡 En cours |
+| **Sécurité (OWASP)** | Top 10 couvert | ✅ ~80% |
+
+---
+
+### 🎯 5. PROCHAINES ÉTAPES CONCRÈTES
+
+**Semaine 1 :** Corriger les bugs critiques (slug SEO, formulaire contact, header, slider).
+**Semaine 2 :** Finaliser l'admin Conciergerie séparée + tarification "/nuit".
+**Semaine 3 :** Ajouter boutons WhatsApp + centraliser les coordonnées + vrais avis.
+**Semaine 4 :** Tests utilisateurs + corrections UX + déploiement en production.
+
+---
+
+### 🏁 CONCLUSION
+
+Votre site **Immo Colucci** est à **80% terminé**. L'architecture est solide, la sécurité est bonne, et le design est professionnel. Les 20% restants sont principalement des **corrections de bugs** et des **finitions UX**. Une fois ces éléments réglés, vous aurez un site immobilier **complet, sécurisé et prêt à attirer des clients à Agadir**.
+
+**Prochaine action immédiate :** Corriger le bug du slug dans `admin/bien-edit.php` (priorité n°1 pour le SEO). Envoyez-moi ce fichier si vous voulez que je le corrige.

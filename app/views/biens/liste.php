@@ -1,71 +1,103 @@
-<?php require __DIR__ . '/../partials/header.php'; ?>
+<?php
+/**
+ * Vue : Liste des biens
+ */
+require __DIR__ . '/../partials/header.php';
 
-<!-- BANNIERE -->
+$filtres     = $filtresActifs ?? [];
+$currentPage = max(1, (int)($page ?? 1));
+$totalPages  = max(1, (int)($nbPages ?? 1));
+$totalCount  = (int)($total ?? 0);
+$hasFilters  = !empty(array_filter($filtres, fn($v) => $v !== null && $v !== ''));
+
+// Valeurs par défaut si non définies par le contrôleur
+$pageBannerTitle = $pageBannerTitle ?? "Nos biens d'exception";
+$pageBannerSubtitle = $pageBannerSubtitle ?? "Villas, riads et appartements soigneusement sélectionnés à Agadir.";
+$pageBreadcrumb = $pageBreadcrumb ?? "Nos biens";
+
+// URL de pagination qui conserve les filtres
+$pageUrl = fn(int $n) => e(url('biens?' . http_build_query(array_merge(
+    array_filter($filtres, fn($v) => $v !== null && $v !== ''),
+    ['page' => $n]
+))));
+
+// Fenêtre de pagination avec ellipses
+$pageWindow = function (int $cur, int $tot, int $radius = 2): array {
+    $out = [];
+    for ($i = 1; $i <= $tot; $i++) {
+        if ($i === 1 || $i === $tot || abs($i - $cur) <= $radius) $out[] = $i;
+    }
+    return $out;
+};
+?>
+
 <section class="page-banner">
     <div class="page-banner-overlay"></div>
     <div class="container">
         <div class="page-banner-content">
-            <nav class="breadcrumb">
-                <a href="<?= BASE_PATH ?>/public/">Accueil</a>
-                <span>/</span>
-                <span>Nos biens</span>
+            <nav class="breadcrumb" aria-label="Fil d'Ariane">
+                <a href="<?= e(url('')) ?>">Accueil</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">Nos biens</span>
             </nav>
-            <h1>Nos Biens d'Exception</h1>
+            <h1>Nos biens d'exception</h1>
             <p>Villas, riads et appartements soigneusement sélectionnés à Agadir.</p>
         </div>
     </div>
 </section>
 
-<!-- FILTRES + LISTE -->
 <section class="properties-page">
     <div class="container">
-        <form method="GET" class="filters-bar">
+        <form method="GET" action="<?= e(url('biens')) ?>" class="filters-bar" role="search" aria-label="Filtrer les biens">
             <div class="filter-group">
-                <label>Transaction</label>
-                <select name="transaction">
+                <label for="filter-transaction">Transaction</label>
+                <select id="filter-transaction" name="transaction">
                     <option value="">Toutes</option>
-                    <option value="vente" <?= ($_GET['transaction'] ?? '') === 'vente' ? 'selected' : '' ?>>Vente</option>
-                    <option value="location" <?= ($_GET['transaction'] ?? '') === 'location' ? 'selected' : '' ?>>Location</option>
+                    <option value="vente"    <?= ($filtres['transaction'] ?? '') === 'vente'    ? 'selected' : '' ?>>Vente</option>
+                    <option value="location" <?= ($filtres['transaction'] ?? '') === 'location' ? 'selected' : '' ?>>Location</option>
                 </select>
             </div>
             <div class="filter-group">
-                <label>Type</label>
-                <select name="type">
+                <label for="filter-type">Type</label>
+                <select id="filter-type" name="type">
                     <option value="">Tous</option>
-                    <option value="villa" <?= ($_GET['type'] ?? '') === 'villa' ? 'selected' : '' ?>>Villa</option>
-                    <option value="riad" <?= ($_GET['type'] ?? '') === 'riad' ? 'selected' : '' ?>>Riad</option>
-                    <option value="appartement" <?= ($_GET['type'] ?? '') === 'appartement' ? 'selected' : '' ?>>Appartement</option>
-                    <option value="terrain" <?= ($_GET['type'] ?? '') === 'terrain' ? 'selected' : '' ?>>Terrain</option>
-                    <option value="local" <?= ($_GET['type'] ?? '') === 'local' ? 'selected' : '' ?>>Local</option>
+                    <?php foreach (['villa','riad','appartement','terrain','local'] as $t): ?>
+                        <option value="<?= e($t) ?>" <?= ($filtres['type'] ?? '') === $t ? 'selected' : '' ?>><?= e(ucfirst($t)) ?></option>
+                    <?php endforeach; ?>
                 </select>
             </div>
             <div class="filter-group">
-                <label>Prix max (DH)</label>
-                <input type="number" name="prix_max" value="<?= e($_GET['prix_max'] ?? '') ?>" placeholder="Ex: 5000000">
+                <label for="filter-prix">Prix max (DH)</label>
+                <input type="number" id="filter-prix" name="prix_max" min="0" step="1000"
+                       inputmode="numeric"
+                       value="<?= e((string)($filtres['prix_max'] ?? '')) ?>"
+                       placeholder="Ex : 5 000 000">
             </div>
             <div class="filter-group">
-                <label>Quartier</label>
-                <input type="text" name="quartier" value="<?= e($_GET['quartier'] ?? '') ?>" placeholder="Ex: Founty">
+                <label for="filter-quartier">Quartier</label>
+                <input type="search" id="filter-quartier" name="quartier" maxlength="100"
+                       value="<?= e((string)($filtres['quartier'] ?? '')) ?>"
+                       placeholder="Ex : Founty">
             </div>
             <button type="submit" class="btn-search">
-                <i class="fas fa-search"></i> Filtrer
+                <i class="fas fa-search" aria-hidden="true"></i> Filtrer
             </button>
-            <?php if (!empty($_GET)): ?>
-                <a href="<?= BASE_PATH ?>/public/biens" class="btn-reset">Réinitialiser</a>
+            <?php if ($hasFilters): ?>
+                <a href="<?= e(url('biens')) ?>" class="btn-reset">Réinitialiser</a>
             <?php endif; ?>
         </form>
 
-        <div class="results-count">
-            <strong><?= $total ?></strong> bien(s) trouvé(s)
-            <?php if ($nbPages > 1): ?> — page <?= $page ?> / <?= $nbPages ?><?php endif; ?>
+        <div class="results-count" role="status" aria-live="polite">
+            <strong><?= $totalCount ?></strong> bien<?= $totalCount > 1 ? 's' : '' ?> trouvé<?= $totalCount > 1 ? 's' : '' ?>
+            <?php if ($totalPages > 1): ?> — page <?= $currentPage ?> / <?= $totalPages ?><?php endif; ?>
         </div>
 
         <?php if (empty($biens)): ?>
             <div class="empty-state">
-                <i class="fas fa-search"></i>
+                <i class="fas fa-search" aria-hidden="true"></i>
                 <h3>Aucun bien trouvé</h3>
                 <p>Essayez de modifier vos critères de recherche.</p>
-                <a href="<?= BASE_PATH ?>/public/biens" class="btn-primary">Voir tous les biens</a>
+                <a href="<?= e(url('biens')) ?>" class="btn-primary">Voir tous les biens</a>
             </div>
         <?php else: ?>
             <div class="properties-grid">
@@ -75,26 +107,28 @@
             </div>
         <?php endif; ?>
 
-        <?php if ($nbPages > 1): ?>
-            <?php $query = array_filter($_GET); unset($query['page']); ?>
-            <?php $pageBase = BASE_PATH . '/public/biens' . ($query ? '?' . http_build_query($query) : ''); ?>
-            <?php $sep = $query ? '&' : '?'; ?>
-            <nav class="pagination" aria-label="Pagination">
-                <?php if ($page > 1): ?>
-                    <a class="page-link page-prev" href="<?= e($pageBase . $sep . 'page=' . ($page - 1)) ?>">
-                        <i class="fas fa-chevron-left"></i> Précédent
+        <?php if ($totalPages > 1): ?>
+            <?php $window = $pageWindow($currentPage, $totalPages); $last = 0; ?>
+            <nav class="pagination" aria-label="Pagination des résultats">
+                <?php if ($currentPage > 1): ?>
+                    <a class="page-link page-prev" href="<?= $pageUrl($currentPage - 1) ?>" rel="prev">
+                        <i class="fas fa-chevron-left" aria-hidden="true"></i> Précédent
                     </a>
                 <?php endif; ?>
-                <?php for ($i = 1; $i <= $nbPages; $i++): ?>
-                    <?php if ($i === $page): ?>
-                        <span class="page-link active"><?= $i ?></span>
-                    <?php else: ?>
-                        <a class="page-link" href="<?= e($pageBase . $sep . 'page=' . $i) ?>"><?= $i ?></a>
+                <?php foreach ($window as $n): ?>
+                    <?php if ($last && $n - $last > 1): ?>
+                        <span class="page-ellipsis" aria-hidden="true">…</span>
                     <?php endif; ?>
-                <?php endfor; ?>
-                <?php if ($page < $nbPages): ?>
-                    <a class="page-link page-next" href="<?= e($pageBase . $sep . 'page=' . ($page + 1)) ?>">
-                        Suivant <i class="fas fa-chevron-right"></i>
+                    <?php if ($n === $currentPage): ?>
+                        <span class="page-link active" aria-current="page"><?= $n ?></span>
+                    <?php else: ?>
+                        <a class="page-link" href="<?= $pageUrl($n) ?>"><?= $n ?></a>
+                    <?php endif; ?>
+                    <?php $last = $n; ?>
+                <?php endforeach; ?>
+                <?php if ($currentPage < $totalPages): ?>
+                    <a class="page-link page-next" href="<?= $pageUrl($currentPage + 1) ?>" rel="next">
+                        Suivant <i class="fas fa-chevron-right" aria-hidden="true"></i>
                     </a>
                 <?php endif; ?>
             </nav>

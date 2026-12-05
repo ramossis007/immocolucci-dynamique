@@ -19,6 +19,7 @@ if (!defined('BASE_PATH')) {
 }
 
 define('SITE_URL', $_ENV['SITE_URL'] ?? 'http://immocolucci.local');
+define('SITE_NAME', 'Immo Colucci');
 define('UPLOAD_DIR', __DIR__ . '/../../public/assets/img/uploads/');
 define('UPLOAD_URL', '/assets/img/uploads/');
 define('MAX_UPLOAD_SIZE', 5 * 1024 * 1024);
@@ -27,4 +28,6 @@ define('ALLOWED_MIME', ['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 
 date_default_timezone_set('Africa/Casablanca');
 ini_set('display_errors', $_ENV['APP_DEBUG'] ?? '0');
+// Remplacez la dernière ligne par ceci :
+ini_set('display_errors', '1');
 error_reporting(E_ALL);

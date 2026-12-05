@@ -20,7 +20,7 @@ require __DIR__ . '/../partials/header.php';
 <section class="detail-bien">
     <div class="container">
         <div class="detail-section">
-            <?php $articleDate = $article['publie_le'] ?: ($article['created_at'] ?? null); ?>
+            <?php $articleDate = $article['publie_le'] ?? ($article['created_at'] ?? null); ?>
             <?php if ($articleDate): ?>
                 <p class="article-date"><?= e(date('d/m/Y', strtotime($articleDate))) ?></p>
             <?php endif; ?>

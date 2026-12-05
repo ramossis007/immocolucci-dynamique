@@ -1,4 +1,9 @@
 <?php
+/**
+ * Module de sécurité — CSRF, autorisation, rate limiting.
+ * ⚠️ NE PAS définir e() ici : il est déjà dans helpers/functions.php.
+ */
+
 function verifierConnexion(): void {
     if (empty($_SESSION['utilisateur_id'])) {
         redirect(BASE_PATH . '/admin/login.php');
@@ -7,9 +12,13 @@ function verifierConnexion(): void {
 
 function verifierRole(array $rolesAutorises = []): void {
     verifierConnexion();
-    if (!empty($rolesAutorises) && !in_array($_SESSION['utilisateur_role'] ?? '', $rolesAutorises, true)) {
+    $role = $_SESSION['utilisateur_role'] ?? '';
+    if ($rolesAutorises && !in_array($role, $rolesAutorises, true)) {
+        error_log('[SECU] Accès refusé — rôle=' . $role);
         http_response_code(403);
-        die('Acces refuse.');
+        $view = dirname(__DIR__) . '/views/pages/403.php';
+        is_file($view) ? require $view : print('<h1>403 — Accès refusé</h1>');
+        exit;
     }
 }
 
@@ -21,29 +30,27 @@ function genererCsrf(): string {
 }
 
 function verifierCsrf(?string $token): bool {
-    return !empty($_SESSION['csrf_token'])
-        && is_string($token)
+    return is_string($token)
+        && !empty($_SESSION['csrf_token'])
         && hash_equals($_SESSION['csrf_token'], $token);
-}
-
-function e(?string $string): string {
-    return htmlspecialchars($string ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
 function exigerPost(): void {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         http_response_code(405);
-        die('Methode non autorisee.');
+        header('Allow: POST');
+        print('<h1>405 — Méthode non autorisée</h1>');
+        exit;
     }
 }
 
 // ===== Rate limiting (par IP, stockage fichier) =====
+// ⚠️ Protège storage/throttle/ contre l'accès web :
+//    ajoute un .htaccess contenant « Require all denied » dans storage/throttle/
 
 function _throttleFichier(string $cle): string {
     $dir = dirname(__DIR__) . '/storage/throttle';
-    if (!is_dir($dir)) {
-        @mkdir($dir, 0775, true);
-    }
+    if (!is_dir($dir)) @mkdir($dir, 0775, true);
     return $dir . '/' . hash('sha256', $cle) . '.json';
 }
 
@@ -54,9 +61,14 @@ function _throttleLire(string $fichier): array {
     return is_array($j) ? array_merge($defaut, $j) : $defaut;
 }
 
+/**
+ * Secondes restantes de blocage, 0 si non bloqué.
+ * @param int $max     Ignoré (conservé pour compat. ascendante)
+ * @param int $fenetre Ignoré (conservé pour compat. ascendante)
+ */
 function throttleRestant(string $cle, int $max = 5, int $fenetre = 900): int {
     $d = _throttleLire(_throttleFichier($cle));
-    return $d['bloque_jusqu'] > time() ? $d['bloque_jusqu'] - time() : 0;
+    return max(0, (int)($d['bloque_jusqu'] - time()));
 }
 
 function throttleEchec(string $cle, int $max = 5, int $fenetre = 900): void {
