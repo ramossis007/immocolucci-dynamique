@@ -29,10 +29,16 @@
             </div>
             <button type="submit" class="btn-search-hero"><i class="fas fa-search"></i> Rechercher</button>
         </form>
-        <?php if (!empty($bienVedette)): ?>
+                <?php if (!empty($bienVedette)): ?>
             <a href="<?= BASE_PATH ?>/public/bien/<?= e($bienVedette['slug']) ?>" class="hero-vedette-card">
                 <?php 
-                    $imgVedette = !empty($bienVedette['image_principale']) ? BASE_PATH . '/public/assets/img/uploads/' . $bienVedette['image_principale'] : BASE_PATH . '/public/assets/img/placeholder.png'; 
+                    // On vérifie si l'image existe dans le sous-dossier "biens"
+                    $nomImage = $bienVedette['image_principale'] ?? null;
+                    if (!empty($nomImage) && file_exists(__DIR__ . '/../../../public/assets/img/uploads/biens/' . $nomImage)) {
+                        $imgVedette = BASE_PATH . '/public/assets/img/uploads/biens/' . $nomImage;
+                    } else {
+                        $imgVedette = BASE_PATH . '/public/assets/img/placeholder.png';
+                    }
                 ?>
                 <div class="vedette-image" style="background-image: url('<?= e($imgVedette) ?>');"></div>
                 <div class="vedette-content">

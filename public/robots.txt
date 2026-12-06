@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# On interdit l'indexation des pages d'administration
+Disallow: /admin/
+
+# Le lien vers votre sitemap (à mettre à jour avec votre vrai domaine plus tard)
+Sitemap: https://www.immocolucci.ma/public/sitemap.php

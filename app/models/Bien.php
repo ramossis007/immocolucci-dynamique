@@ -125,14 +125,15 @@ class Bien {
         }
         return $slug;
     }
-    public function getVedette(): ?array {
-    $stmt = $this->pdo->query(
-        "SELECT b.*, 
-        (SELECT chemin FROM medias m JOIN biens_medias bm ON m.id = bm.media_id WHERE bm.bien_id = b.id AND bm.est_principale = 1 LIMIT 1) AS image_principale
-        FROM biens b 
-        WHERE b.publie = 1 AND b.vedette = 1 
-        ORDER BY b.created_at DESC LIMIT 1"
-    );
-    return $stmt->fetch() ?: null;
-}
+      public function getVedette(): ?array {
+        // 👇 On ajoute "AND b.categorie = 'immobilier'" pour exclure la conciergerie
+        $stmt = $this->pdo->query(
+            "SELECT b.*, 
+            (SELECT chemin FROM medias m JOIN biens_medias bm ON m.id = bm.media_id WHERE bm.bien_id = b.id AND bm.est_principale = 1 LIMIT 1) AS image_principale
+            FROM biens b 
+            WHERE b.publie = 1 AND b.vedette = 1 AND b.categorie = 'immobilier'
+            ORDER BY b.created_at DESC LIMIT 1"
+        );
+        return $stmt->fetch() ?: null;
+    }
 }
