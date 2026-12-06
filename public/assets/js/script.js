@@ -148,32 +148,75 @@
     // ========================================================
     // 6. FORMULAIRES
     // ========================================================
-    function handleForm(formEl) {
-        formEl.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const btn = formEl.querySelector('button[type="submit"]');
-            if (btn) { btn.disabled = true; btn.dataset.orig = btn.innerHTML; btn.innerHTML = 'Envoi...'; }
-            try {
-                const res = await fetch((window.BASE_PATH || '') + '/public/contact', {
-                    method: 'POST',
-                    body: new FormData(formEl)
-                });
-                const data = await res.json();
-                if (data.success) {
-                    alert('Merci ! Nous vous contacterons rapidement.');
-                    formEl.reset();
-                } else {
-                    alert(data.message || 'Erreur');
-                }
-            } catch (err) {
-                alert('Erreur reseau. Reessayez plus tard.');
-            } finally {
-                if (btn) { btn.disabled = false; btn.innerHTML = btn.dataset.orig; }
-            }
-        });
-    }
+    // ===== GESTION DU FORMULAIRE DE CONTACT (AJAX) =====
+function handleForm(formEl) {
+    formEl.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const btn = formEl.querySelector('button[type="submit"]');
+        if (btn) { 
+            btn.disabled = true; 
+            btn.dataset.orig = btn.innerHTML; 
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Envoi...'; 
+        }
 
-    document.querySelectorAll('#contactForm, #contactBienForm').forEach(handleForm);
+        try {
+            const res = await fetch((window.BASE_PATH || '') + '/public/contact', {
+                method: 'POST',
+                // 👇 LA CORRECTION EST ICI : On ajoute les en-têtes pour dire qu'on attend du JSON
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                },
+                body: new FormData(formEl)
+            });
+
+            const data = await res.json();
+
+            if (data.success) {
+                showToast(data.message || 'Merci ! Nous vous contacterons rapidement.', 'success');
+                formEl.reset();
+            } else {
+                showToast(data.message || 'Une erreur est survenue.', 'error');
+            }
+        } catch (err) {
+            console.error('Erreur:', err);
+            showToast('Erreur réseau. Veuillez réessayer plus tard.', 'error');
+        } finally {
+            if (btn) { 
+                btn.disabled = false; 
+                btn.innerHTML = btn.dataset.orig; 
+            }
+        }
+    });
+}
+
+// On attache l'événement aux formulaires présents sur la page
+document.querySelectorAll('#contactForm, #contactBienForm').forEach(handleForm);
+
+// ===== FONCTION POUR AFFICHER LES NOTIFICATIONS (TOAST) =====
+function showToast(message, type = 'success') {
+    // On supprime les anciens toasts s'il y en a
+    const oldToast = document.querySelector('.toast');
+    if (oldToast) oldToast.remove();
+
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.innerHTML = `
+        <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+        <span>${message}</span>
+    `;
+    document.body.appendChild(toast);
+
+    // Animation d'entrée
+    setTimeout(() => toast.classList.add('show'), 100);
+
+    // Disparition après 4 secondes
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+    }, 4000);
+}
 
     // ========================================================
     // 7. Liens "#"

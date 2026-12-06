@@ -48,7 +48,8 @@ function e(?string $value): string {
 }
 
 function url(string $path = ''): string {
-    return rtrim(BASE_PATH, '/') . '/' . ltrim($path, '/');
+    // On ajoute /public/ pour que les liens fonctionnent avec XAMPP
+    return rtrim(BASE_PATH, '/') . '/public/' . ltrim($path, '/');
 }
 
 function asset(string $path): string {
@@ -94,4 +95,17 @@ function imageUrl(?string $filename): string {
 
     // Sinon, on ajoute le chemin de base du dossier d'upload défini dans config.php
     return BASE_PATH . '/public/assets/img/uploads/' . ltrim($filename, '/');
+}
+
+/**
+ * Gère les messages flash (messages d'une seule fois, ex: "Message envoyé !")
+ */
+function flash(string $key, ?string $message = null): ?string {
+    if ($message !== null) {
+        $_SESSION['_flash'][$key] = $message;
+        return null;
+    }
+    $msg = $_SESSION['_flash'][$key] ?? null;
+    unset($_SESSION['_flash'][$key]);
+    return $msg;
 }

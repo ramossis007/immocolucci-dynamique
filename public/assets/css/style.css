@@ -846,3 +846,42 @@ button, input, select, textarea { font-family: var(--font-sans); }
         align-self: center;
     }
 }
+
+/* ===== TOAST NOTIFICATIONS ===== */
+.toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--white);
+    color: var(--nuit);
+    padding: 15px 30px;
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 500;
+    z-index: 9999;
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    border-left: 5px solid var(--foret);
+}
+.toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+}
+.toast-success { border-left-color: #2E7D32; }
+.toast-success i { color: #2E7D32; font-size: 1.5rem; }
+
+.toast-error { border-left-color: #c00; }
+.toast-error i { color: #c00; font-size: 1.5rem; }
+
+/* Mobile */
+@media (max-width: 768px) {
+    .toast {
+        bottom: 90px; /* Au-dessus du CTA mobile */
+        width: 90%;
+        font-size: 0.9rem;
+    }
+}
