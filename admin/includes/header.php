@@ -14,6 +14,7 @@
 <a href="<?= BASE_PATH ?>/admin/services.php">Services</a> 
 <a href="<?= BASE_PATH ?>/admin/articles.php">Articles</a>
 <a href="<?= BASE_PATH ?>/admin/medias.php">Médias</a>
+<a href="<?= BASE_PATH ?>/admin/avis.php">Avis</a>
 <a href="<?= BASE_PATH ?>/admin/messages.php">Messages</a>
 <a href="<?= BASE_PATH ?>/admin/logout.php">Déconnexion</a>
 </nav>

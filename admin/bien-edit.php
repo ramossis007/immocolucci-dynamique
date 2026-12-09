@@ -271,50 +271,42 @@ require __DIR__ . '/includes/header.php';
     </div>
 
     <!-- ===== INFOS COMPLÉMENTAIRES ===== -->
+        <!-- ===== INFOS COMPLÉMENTAIRES ===== -->
     <div class="form-section">
         <h3>ℹ️ Informations complémentaires</h3>
-        
-        <!-- J'ai laissé votre double bloc tel quel pour ne pas vous perturber, 
-             mais sachez que le champ caché "categorie" écrase le select en dessous. 
-             Vous pouvez supprimer le bloc <select name="categorie"> si vous voulez nettoyer. -->
-        <div class="form-row-2">
-            <input type="hidden" name="categorie" value="<?= e($categorieActuelle) ?>">
+
+        <div class="form-row-3">
+            <!-- Type de bien -->
             <div>
-                <label>Type d'annonce</label>
-                <p style="background:#f0f0f0; padding:10px; border-radius:5px; margin:0; font-weight:600;">
-                    <?= $categorieActuelle === 'conciergerie' ? '🏖️ Conciergerie (Location saisonnière)' : '🏢 Agence (Immobilier)' ?>
-                </p>
-            </div>
-            <div>
-                <label>Statut</label>
-                <select name="statut">
-                    <?php foreach (['disponible','reserve','vendu','loue'] as $s): ?>
-                        <option value="<?= $s ?>" <?= ($bien['statut'] ?? '') === $s ? 'selected' : '' ?>><?= ucfirst($s) ?></option>
+                <label>Type de bien</label>
+                <select name="type_bien">
+                    <?php foreach (['villa','riad','appartement','terrain','local'] as $t): ?>
+                        <option value="<?= $t ?>" <?= ($bien['type_bien'] ?? '') === $t ? 'selected' : '' ?>><?= ucfirst($t) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
-        </div>
 
-        <div class="form-row-2">
+            <!-- Transaction (Vente ou Location) - CRUCIAL -->
+            <div>
+                <label>Transaction</label>
+                <select name="transaction_type">
+                    <option value="vente" <?= ($bien['transaction_type'] ?? '') === 'vente' ? 'selected' : '' ?>>Vente</option>
+                    <option value="location" <?= ($bien['transaction_type'] ?? '') === 'location' ? 'selected' : '' ?>>Location</option>
+                </select>
+            </div>
+
+            <!-- Catégorie (Champ caché + Badge) -->
             <div>
                 <label>Catégorie</label>
-                <select name="categorie">
-                    <option value="immobilier" <?= ($bien['categorie'] ?? $categorieDefaut) === 'immobilier' ? 'selected' : '' ?>>Agence (Immobilier)</option>
-                    <option value="conciergerie" <?= ($bien['categorie'] ?? $categorieDefaut) === 'conciergerie' ? 'selected' : '' ?>>Conciergerie (Location saisonnière)</option>
-                </select>
-            </div>
-            <div>
-                <label>Statut</label>
-                <select name="statut">
-                    <?php foreach (['disponible','reserve','vendu','loue'] as $s): ?>
-                        <option value="<?= $s ?>" <?= ($bien['statut'] ?? '') === $s ? 'selected' : '' ?>><?= ucfirst($s) ?></option>
-                    <?php endforeach; ?>
-                </select>
+                <input type="hidden" name="categorie" value="<?= e($categorieActuelle) ?>">
+                <p style="background:#f0f0f0; padding:10px; border-radius:5px; margin:0; font-weight:600; font-size:0.9rem;">
+                    <?= $categorieActuelle === 'conciergerie' ? '🏖️ Conciergerie' : '🏢 Agence (Immobilier)' ?>
+                </p>
             </div>
         </div>
 
         <div class="form-row-4">
-            <div><label>Prix (DH / nuit)</label><input type="number" name="prix" value="<?= e($bien['prix'] ?? '0') ?>"></div>
+            <div><label>Prix (DH)</label><input type="number" name="prix" value="<?= e($bien['prix'] ?? '0') ?>"></div>
             <div><label>Surface (m²)</label><input type="number" name="surface_habitable" value="<?= e($bien['surface_habitable'] ?? '0') ?>"></div>
             <div><label>Chambres</label><input type="number" name="chambres" value="<?= e($bien['chambres'] ?? '0') ?>"></div>
             <div><label>Salles de bain</label><input type="number" name="salles_bain" value="<?= e($bien['salles_bain'] ?? '0') ?>"></div>
@@ -334,9 +326,19 @@ require __DIR__ . '/includes/header.php';
             ?></textarea>
         </div>
 
-        <div class="form-row-checkbox">
-            <label><input type="checkbox" name="publie" <?= ($bien['publie'] ?? 1) ? 'checked' : '' ?>> Publier l'annonce</label>
-            <label><input type="checkbox" name="vedette" <?= ($bien['vedette'] ?? 0) ? 'checked' : '' ?>> Mettre en vedette</label>
+        <div class="form-row-2">
+            <div>
+                <label>Statut</label>
+                <select name="statut">
+                    <?php foreach (['disponible','reserve','vendu','loue'] as $s): ?>
+                        <option value="<?= $s ?>" <?= ($bien['statut'] ?? '') === $s ? 'selected' : '' ?>><?= ucfirst($s) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div style="display:flex; align-items:center; gap:20px; margin-top:20px;">
+                <label><input type="checkbox" name="publie" <?= ($bien['publie'] ?? 1) ? 'checked' : '' ?>> Publier</label>
+                <label><input type="checkbox" name="vedette" <?= ($bien['vedette'] ?? 0) ? 'checked' : '' ?>> Mettre en vedette</label>
+            </div>
         </div>
     </div>
 

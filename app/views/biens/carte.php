@@ -3,37 +3,37 @@ if (!isset($b) || !is_array($b)) return;
 
 $titre       = (string)($b['titre'] ?? 'Bien immobilier');
 $slug        = (string)($b['slug'] ?? '');
-$transaction = (string)($b['transaction_type'] ?? $b['transaction'] ?? '');
+$transaction = (string)($b['transaction_type'] ?? '');
 $isLocation  = $transaction === 'location';
 $quartier    = (string)($b['quartier'] ?? '');
 $ville       = (string)($b['ville'] ?? '');
 $prix        = (float)($b['prix'] ?? 0);
 $chambres    = (int)($b['chambres'] ?? 0);
 $sallesBain  = (int)($b['salles_bain'] ?? 0);
-$surface     = (int)($b['surface_habitable'] ?? $b['surface'] ?? 0);
+$surface     = (int)($b['surface_habitable'] ?? 0);
 $isVedette   = !empty($b['vedette']);
-$categorie   = (string)($b['categorie'] ?? 'immobilier');
 
-// 👇 LA CORRECTION EST ICI : On choisit la bonne URL selon la catégorie
-if ($categorie === 'conciergerie') {
-    $urlBien = BASE_PATH . '/public/bien/' . $slug;
-}
+// Lien sécurisé
+$urlBien = $slug !== '' ? BASE_PATH . '/public/bien/' . $slug : '#';
 
-// Image (on vérifie si le nom est en BDD, sinon on met un placeholder)
-$imageNom = $b['image_principale'] ?? $b['photo_principale'] ?? $b['image'] ?? null;
+// Image sécurisée (avec vérification du fichier)
+$imageNom = $b['image_principale'] ?? null;
+$imageUrl = BASE_PATH . '/public/assets/img/placeholder.png'; // Placeholder par défaut
 if (!empty($imageNom)) {
-    $imageUrl = BASE_PATH . '/public/assets/img/uploads/' . ltrim($imageNom, '/');
-} else {
-    $imageUrl = BASE_PATH . '/public/assets/img/placeholder.png';
+    $cheminPhysique = __DIR__ . '/../../../public/assets/img/uploads/biens/' . $imageNom;
+    if (file_exists($cheminPhysique)) {
+        $imageUrl = BASE_PATH . '/public/assets/img/uploads/biens/' . $imageNom;
+    }
 }
 
 $loc = trim(implode(', ', array_filter([$quartier, $ville])));
 ?>
 
-<div class="property-card" data-type="<?= e($transaction) ?>">
+<div class="property-card">
     <a href="<?= e($urlBien) ?>" class="card-link">
         <div class="card-image">
-            <img src="<?= e($imageUrl) ?>" alt="<?= e($titre) ?>" width="400" height="300" loading="lazy" style="width:100%; height:100%; object-fit:cover;">
+            <!-- On force la hauteur à 250px via le style inline au cas où le CSS saute -->
+            <img src="<?= e($imageUrl) ?>" alt="<?= e($titre) ?>" style="width: 100%; height: 250px; object-fit: cover; display: block;">
             
             <?php if ($transaction !== ''): ?>
                 <span class="badge badge-<?= $isLocation ? 'rent' : 'sale' ?>">
@@ -45,24 +45,24 @@ $loc = trim(implode(', ', array_filter([$quartier, $ville])));
                 <span class="badge-vedette"><i class="fas fa-star" aria-hidden="true"></i> Coup de cœur</span>
             <?php endif; ?>
         </div>
-        <div class="card-body">
-            <h3><?= e($titre) ?></h3>
+        <div class="card-body" style="padding: 20px;">
+            <h3 style="font-size: 1.3rem; margin-bottom: 5px;"><?= e($titre) ?></h3>
             <?php if ($loc !== ''): ?>
-                <p class="location"><i class="fas fa-map-pin" aria-hidden="true"></i> <?= e($loc) ?></p>
+                <p class="location" style="font-size: 0.85rem; color: var(--gray); margin-bottom: 10px;">
+                    <i class="fas fa-map-pin" aria-hidden="true"></i> <?= e($loc) ?>
+                </p>
             <?php endif; ?>
-            <p class="price">
+            
+            <p class="price" style="font-size: 1.4rem; color: var(--foret); font-weight: bold; margin-bottom: 15px;">
                 <?= number_format($prix, 0, ',', ' ') ?> DH
-                <?php if ($categorie === 'conciergerie'): ?>
-                    / nuit
-                <?php elseif ($isLocation): ?>
-                    / mois
-                <?php endif; ?>
+                <?php if ($isLocation): ?> / mois <?php endif; ?>
             </p>
+            
             <?php if ($chambres > 0 || $sallesBain > 0 || $surface > 0): ?>
-                <div class="features">
-                    <?php if ($chambres > 0): ?><span><i class="fas fa-bed" aria-hidden="true"></i> <?= $chambres ?> ch.</span><?php endif; ?>
-                    <?php if ($sallesBain > 0): ?><span><i class="fas fa-bath" aria-hidden="true"></i> <?= $sallesBain ?> sdb</span><?php endif; ?>
-                    <?php if ($surface > 0): ?><span><i class="fas fa-vector-square" aria-hidden="true"></i> <?= $surface ?> m²</span><?php endif; ?>
+                <div class="features" style="display: flex; gap: 15px; font-size: 0.8rem; color: var(--gray);">
+                    <?php if ($chambres > 0): ?><span><i class="fas fa-bed"></i> <?= $chambres ?> ch.</span><?php endif; ?>
+                    <?php if ($sallesBain > 0): ?><span><i class="fas fa-bath"></i> <?= $sallesBain ?> sdb</span><?php endif; ?>
+                    <?php if ($surface > 0): ?><span><i class="fas fa-vector-square"></i> <?= $surface ?> m²</span><?php endif; ?>
                 </div>
             <?php endif; ?>
         </div>

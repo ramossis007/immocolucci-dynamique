@@ -31,7 +31,7 @@
                 <a href="<?= e(url('')) ?>" class="btn-primary">Retour à l'accueil</a>
             </div>
         <?php else: ?>
-            <div class="properties-grid">
+            <div class="properties-grid reveal">
                 <?php foreach ($biens as $b): ?>
                     <?php require __DIR__ . '/../biens/carte.php'; ?>
                 <?php endforeach; ?>
@@ -41,44 +41,46 @@
 </section>
 
 <!-- 👇 SECTION TÉMOIGNAGES AIRBNB (Déplacée ici) -->
+<!-- SECTION TÉMOIGNAGES AIRBNB (Dynamique) -->
+<?php 
+    // On va chercher les avis dans la base de données
+    $pdo = Database::getInstance()->getPdo();
+    $avisClients = $pdo->query("SELECT * FROM avis ORDER BY date_creation DESC LIMIT 6")->fetchAll();
+?>
+<?php if (!empty($avisClients)): ?>
 <section class="section section-light" id="avis">
     <div class="container">
-        <div class="section-header">
+        <div class="section-header reveal">
             <span class="eyebrow">Témoignages</span>
             <h2>Ce que disent nos voyageurs</h2>
             <p>Plus de 99% d'avis positifs sur Airbnb.</p>
         </div>
-        <div class="avis-grid">
+        <div class="avis-grid reveal">
+            <?php foreach ($avisClients as $a): ?>
             <div class="avis-card">
-                <div class="avis-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                <p class="avis-text">"Un séjour magique ! La villa est encore plus belle que sur les photos. Le service de conciergerie est aux petits soins."</p>
+                <div class="avis-stars">
+                    <?= str_repeat('<i class="fas fa-star"></i>', (int)$a['note']) ?>
+                </div>
+                <p class="avis-text">"<?= e($a['texte']) ?>"</p>
                 <div class="avis-author">
-                    <img src="https://i.pravatar.cc/150?img=1" alt="Sophie L.">
-                    <div><strong>Sophie L.</strong><span>Paris, France</span></div>
-                    <a href="https://www.airbnb.fr" target="_blank"><i class="fab fa-airbnb" style="color: #FF5A5F; font-size: 1.5rem; margin-left: auto;"></i></a>
+                    <!-- On utilise un avatar générique basé sur le nom (optionnel) -->
+                    <div style="width:44px; height:44px; border-radius:50%; background:var(--breeze); display:flex; align-items:center; justify-content:center; font-weight:bold; color:var(--foret);">
+                        <?= strtoupper(substr($a['nom'], 0, 1)) ?>
+                    </div>
+                    <div>
+                        <strong><?= e($a['nom']) ?></strong>
+                        <span><?= e($a['ville']) ?></span>
+                    </div>
+                    <a href="https://www.airbnb.fr" target="_blank" style="margin-left:auto;">
+                        <i class="fab fa-airbnb" style="color: #FF5A5F; font-size: 1.5rem;"></i>
+                    </a>
                 </div>
             </div>
-            <div class="avis-card">
-                <div class="avis-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                <p class="avis-text">"Le riad est splendide, un vrai havre de paix au cœur d'Agadir. L'équipe a géré notre arrivée et nos excursions à la perfection."</p>
-                <div class="avis-author">
-                    <img src="https://i.pravatar.cc/150?img=3" alt="Marc D.">
-                    <div><strong>Marc D.</strong><span>Lyon, France</span></div>
-                    <a href="https://www.airbnb.fr" target="_blank"><i class="fab fa-airbnb" style="color: #FF5A5F; font-size: 1.5rem; margin-left: auto;"></i></a>
-                </div>
-            </div>
-            <div class="avis-card">
-                <div class="avis-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                <p class="avis-text">"Appartement moderne, très bien situé à Marina d'Agadir. La propreté était irréprochable."</p>
-                <div class="avis-author">
-                    <img src="https://i.pravatar.cc/150?img=5" alt="Amina B.">
-                    <div><strong>Amina B.</strong><span>Casablanca, Maroc</span></div>
-                    <a href="https://www.airbnb.fr" target="_blank"><i class="fab fa-airbnb" style="color: #FF5A5F; font-size: 1.5rem; margin-left: auto;"></i></a>
-                </div>
-            </div>
+            <?php endforeach; ?>
         </div>
     </div>
 </section>
+<?php endif; ?>
 
 <?php require __DIR__ . '/../partials/chatbot-widget.php'; ?>
 <?php require __DIR__ . '/../partials/footer.php'; ?>

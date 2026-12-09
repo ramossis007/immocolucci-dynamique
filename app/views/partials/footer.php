@@ -27,7 +27,8 @@
                 <h4>Agence</h4>
                 <ul>
                     <li><a href="<?= BASE_PATH ?>/public/#about">À propos</a></li>
-                    <li><a href="#">Mentions légales</a></li>
+                    <li><a href="<?= BASE_PATH ?>/public/mentions-legales">Mentions légales</a></li>
+                    <li><a href="<?= BASE_PATH ?>/public/politique-confidentialite">Politique de confidentialité</a></li>
                 </ul>
             </div>
         </div>
@@ -37,6 +38,10 @@
         </div>
     </div>
 </footer>
+<!-- Bouton Retour en haut -->
+<button id="backToTop" class="back-to-top" aria-label="Retour en haut">
+    <i class="fas fa-arrow-up"></i>
+</button>
 <script>window.BASE_PATH = '<?= BASE_PATH ?>';</script>
 <script src="<?= BASE_PATH ?>/public/assets/js/script.js"></script>
 <script src="<?= BASE_PATH ?>/public/assets/js/chatbot.js"></script>

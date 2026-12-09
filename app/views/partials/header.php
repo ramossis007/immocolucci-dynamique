@@ -9,6 +9,19 @@
     <title><?= e($pageTitle ?? 'Immo Colucci | Agence Immobilière à Agadir') ?></title>
     <meta name="description" content="<?= e($pageDescription ?? 'Découvrez notre sélection de villas, riads et appartements d\'exception à Agadir. Vente, location et conciergerie.') ?>">
     <?php if (!empty($pageCanonical)): ?><link rel="canonical" href="<?= e($pageCanonical) ?>"><?php endif; ?>
+            <!-- ===== OPEN GRAPH (Partage Réseaux Sociaux) ===== -->
+    <?php 
+        // On vérifie si une image a été définie par le contrôleur, sinon on met une image par défaut
+        $metaImage = $ogImage ?? (BASE_PATH . '/public/assets/img/placeholder.png'); 
+    ?>
+    <meta property="og:title" content="<?= e($pageTitle ?? 'Immo Colucci | Agence Immobilière à Agadir') ?>">
+    <meta property="og:description" content="<?= e($pageDescription ?? 'Découvrez notre sélection de biens d\'exception à Agadir.') ?>">
+    <meta property="og:image" content="<?= e($metaImage) ?>">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="<?= (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://$_SERVER[HTTP_HOST]$_SERVER[REQUEST_URI]" ?>">
+    
+    <!-- Pour Twitter (X) -->
+    <meta name="twitter:card" content="summary_large_image">
 
     <!-- Polices (Tenor Sans + FontAwesome) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

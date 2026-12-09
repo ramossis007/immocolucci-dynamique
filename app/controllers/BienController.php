@@ -9,31 +9,31 @@ class BienController {
     }
 
     public function liste(): void {
-    // 👇 FILTRE STRICT POUR L'AGENCE
-    $filtres = array_filter([
-        'categorie'   => 'immobilier', // FORCÉ
-        'transaction' => $_GET['transaction'] ?? null,
-        'type'        => $_GET['type']        ?? null,
-        'quartier'    => $_GET['quartier']    ?? null,
-        'prix_max'    => $_GET['prix_max']    ?? null,
-    ]);
+        // 👇 FILTRE STRICT POUR L'AGENCE
+        $filtres = array_filter([
+            'categorie'   => 'immobilier',
+            'transaction' => $_GET['transaction'] ?? null,
+            'type'        => $_GET['type']        ?? null,
+            'quartier'    => $_GET['quartier']    ?? null,
+            'prix_max'    => $_GET['prix_max']    ?? null,
+        ]);
 
-    $page    = max(1, (int)($_GET['page'] ?? 1));
-    $limit   = BIENS_PAR_PAGE;
-    $total   = $this->bienModel->countAll($filtres);
-    $nbPages = max(1, (int)ceil($total / $limit));
-    $page    = min($page, $nbPages);
-    $offset  = ($page - 1) * $limit;
+        $page    = max(1, (int)($_GET['page'] ?? 1));
+        $limit   = BIENS_PAR_PAGE;
+        $total   = $this->bienModel->countAll($filtres);
+        $nbPages = max(1, (int)ceil($total / $limit));
+        $page    = min($page, $nbPages);
+        $offset  = ($page - 1) * $limit;
 
-    $biens = $this->bienModel->getAll($filtres, $limit, $offset);
+        $biens = $this->bienModel->getAll($filtres, $limit, $offset);
 
-    $pageTitle = "Nos Biens Immobiliers à Agadir | Immo Colucci";
-    $pageDescription = "Parcourez notre catalogue de biens à vendre et à louer à Agadir.";
+        $pageTitle = "Nos Biens Immobiliers à Agadir | Immo Colucci";
+        $pageDescription = "Parcourez notre catalogue de biens à vendre et à louer à Agadir.";
 
-    require __DIR__ . '/../views/biens/liste.php';
-}
+        require __DIR__ . '/../views/biens/liste.php';
+    }
 
-        public function detail($slug): void {
+    public function detail($slug): void {
         $bien = $this->bienModel->getBySlug($slug);
         if (!$bien) {
             http_response_code(404);
@@ -44,6 +44,13 @@ class BienController {
         $medias      = $this->bienModel->getMedias((int)$bien['id']);
         $equipements = json_decode($bien['equipements'] ?? '[]', true);
         $proximites  = json_decode($bien['proximites']  ?? '[]', true);
+
+        // 👇 AJOUT ICI : Préparation de l'image pour le partage (Open Graph)
+        $ogImage = BASE_PATH . '/public/assets/img/placeholder.png'; // Image par défaut
+        if (!empty($medias) && !empty($medias[0]['chemin'])) {
+            // On prend la première photo du bien
+            $ogImage = BASE_PATH . '/public/assets/img/uploads/biens/' . $medias[0]['chemin'];
+        }
 
         // 👇 LE TRI SE FAIT ICI : Si c'est une conciergerie
         if (isset($bien['categorie']) && $bien['categorie'] === 'conciergerie') {

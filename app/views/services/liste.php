@@ -26,48 +26,25 @@
         </div>
 
         <div class="services-grid">
-            <!-- Service 1 : Transaction -->
-            <article class="service-card">
-                <i class="fas fa-handshake"></i>
-                <h3>Transaction Immobilière</h3>
-                <p>Vente et acquisition de biens d'exception. Nous vous accompagnons de l'estimation à la signature chez le notaire.</p>
-            </article>
-
-            <!-- Service 2 : Gestion Locative -->
-            <article class="service-card">
-                <i class="fas fa-key"></i>
-                <h3>Gestion Locative</h3>
-                <p>Recherche de locataires, rédaction des baux, encaissement des loyers et suivi de l'entretien de votre bien.</p>
-            </article>
-
-            <!-- Service 3 : Syndic de Copropriété -->
-            <article class="service-card">
-                <i class="fas fa-building"></i>
-                <h3>Syndic de Copropriété</h3>
-                <p>Gestion administrative et financière de votre immeuble, organisation des assemblées générales et suivi des charges.</p>
-            </article>
-
-            <!-- Service 4 : Conseil en Investissement -->
-            <article class="service-card">
-                <i class="fas fa-chart-line"></i>
-                <h3>Conseil en Investissement</h3>
-                <p>Accompagnement des investisseurs (MRE, nationaux) pour maximiser la rentabilité de leur patrimoine immobilier.</p>
-            </article>
-
-            <!-- Service 5 : Conciergerie (Lien vers la page dédiée) -->
-            <article class="service-card">
-                <i class="fas fa-concierge-bell"></i>
-                <h3>Conciergerie de Luxe</h3>
-                <p>Gestion complète de votre résidence secondaire ou de votre bien en location courte durée (type Airbnb).</p>
-                <a href="<?= BASE_PATH ?>/public/conciergerie" class="btn-details">Voir nos biens en location <i class="fas fa-arrow-right"></i></a>
-            </article>
-            
-            <!-- Service 6 : Estimation -->
-            <article class="service-card">
-                <i class="fas fa-search-dollar"></i>
-                <h3>Estimation de Biens</h3>
-                <p>Vous souhaitez vendre ou louer ? Nous réalisons une estimation gratuite et précise de votre propriété.</p>
-            </article>
+            <?php if (empty($services)): ?>
+                <p style="grid-column: 1 / -1; text-align: center; color: var(--gray);">Aucun service n'est disponible pour le moment.</p>
+            <?php else: ?>
+                <?php foreach ($services as $s): ?>
+                    <article class="service-card">
+                        <!-- Icône (on met une icône par défaut si vous n'en avez pas) -->
+                        <?php if (!empty($s['icone'])): ?>
+                            <i class="<?= e($s['icone']) ?>"></i>
+                        <?php else: ?>
+                            <i class="fas fa-building"></i>
+                        <?php endif; ?>
+                        
+                        <h3><?= e($s['titre']) ?></h3>
+                        <p><?= e($s['description_courte'] ?? $s['description'] ?? '') ?></p>
+                        
+                        <a href="<?= BASE_PATH ?>/public/service/<?= e($s['slug']) ?>" class="btn-details" style="margin-top: auto;">En savoir plus <i class="fas fa-arrow-right"></i></a>
+                    </article>
+                <?php endforeach; ?>
+            <?php endif; ?>
         </div>
     </div>
 </section>

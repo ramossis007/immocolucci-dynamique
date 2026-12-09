@@ -80,6 +80,9 @@ $routes = [
         'POST' => ['ContactController', 'send',  0],
     ],
 
+    'mentions-legales' => ['GET' => ['PageController', 'mentionsLegales', 0]],
+    'politique-confidentialite' => ['GET' => ['PageController', 'politiqueConfidentialite', 0]],
+
     'chatbot'  => [
         'GET'  => ['ChatbotController', 'index',    0],
         'POST' => ['ChatbotController', 'repondre', 0],

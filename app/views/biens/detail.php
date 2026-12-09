@@ -1,138 +1,109 @@
 <?php
-/**
- * Vue : Détail d'un bien
- * Variables : $bien, $medias, $equipements, $proximites
- */
-$transactionType = $bien['transaction_type'] ?? $bien['transaction'] ?? '';
-$typeBien        = $bien['type_bien']        ?? $bien['type']        ?? '';
-$surface         = $bien['surface_habitable'] ?? $bien['surface']    ?? null;
-$isLocation      = $transactionType === 'location';
-$prixFormate     = number_format((float)$bien['prix'], 0, ',', ' ');
-$photoPrincipal  = $medias[0]['chemin'] ?? (BASE_PATH . '/public/assets/img/placeholder.png');
-$altTitre        = $bien['titre'] ?? 'Bien immobilier';
+$transactionType = $bien['transaction_type'] ?? '';
+$isVente = ($transactionType === 'vente');
+$isLocation = ($transactionType === 'location');
 
-// Métadonnées pour le <head> (header.php doit les rendre)
-$pageTitle       = $bien['titre'] ?? 'Détail du bien';
-$pageDescription = mb_substr(strip_tags($bien['description'] ?? ''), 0, 160);
-$pageCanonical   = url('bien/' . $bien['slug']);
-
-// URL absolue pour JSON-LD
-$absoluteUrl = fn(string $p) => preg_match('#^https?://#i', $p) ? $p : url(ltrim($p, '/'));
+// Gestion de l'image principale
+$photoPrincipale = null;
+if (!empty($medias)) {
+    $photoPrincipale = BASE_PATH . '/public/assets/img/uploads/biens/' . ltrim($medias[0]['chemin'], '/');
+} else {
+    // Si pas d'image, on met un placeholder
+    $photoPrincipale = BASE_PATH . '/public/assets/img/placeholder.png';
+}
 
 $css = 'detail';
 require __DIR__ . '/../partials/header.php';
 ?>
 
-<script type="application/ld+json">
-<?= json_encode([
-    '@context'    => 'https://schema.org',
-    '@type'       => 'RealEstateListing',
-    'name'        => $altTitre,
-    'url'         => $pageCanonical,
-    'image'       => array_map($absoluteUrl, array_slice(array_column($medias ?? [], 'chemin'), 0, 5)),
-    'description' => mb_substr(strip_tags($bien['description'] ?? ''), 0, 500),
-    'offers'      => [
-        '@type'         => 'Offer',
-        'price'         => (float)($bien['prix'] ?? 0),
-        'priceCurrency' => 'MAD',
-        'availability'  => 'https://schema.org/InStock',
-        'url'           => $pageCanonical,
-    ],
-    'address'     => [
-        '@type'           => 'PostalAddress',
-        'addressLocality' => $bien['ville'] ?? 'Agadir',
-        'addressRegion'   => 'Souss-Massa',
-        'addressCountry'  => 'MA',
-    ],
-], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) ?>
-</script>
-
+<!-- BANNIERE -->
 <section class="page-banner-detail">
     <div class="container">
         <nav class="breadcrumb" aria-label="Fil d'Ariane">
-            <a href="<?= e(url('')) ?>">Accueil</a>
-            <span aria-hidden="true">/</span>
-            <a href="<?= e(url('biens')) ?>">Nos biens</a>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page"><?= e($altTitre) ?></span>
+            <a href="<?= BASE_PATH ?>/public/">Accueil</a>
+            <span>/</span>
+            <a href="<?= BASE_PATH ?>/public/biens">Nos biens</a>
+            <span>/</span>
+            <span><?= e($bien['titre']) ?></span>
         </nav>
     </div>
 </section>
 
+<!-- DETAIL BIEN -->
 <section class="detail-bien">
     <div class="container">
         <div class="detail-grid">
+            
+            <!-- GALERIE PHOTOS -->
             <div class="detail-gallery">
                 <?php if (!empty($medias)): ?>
                     <div class="gallery-main">
-                        <img id="mainImage"
-                             src="<?= e($photoPrincipal) ?>"
-                             alt="<?= e($altTitre) ?>"
-                             width="800" height="600"
-                             loading="eager" fetchpriority="high" decoding="async">
+                        <img id="mainImage" src="<?= e($photoPrincipale) ?>" alt="<?= e($bien['titre']) ?>" width="800" height="600" loading="eager" style="width:100%; height:100%; object-fit:cover;">
                     </div>
                     <?php if (count($medias) > 1): ?>
-                        <div class="gallery-thumbs" data-gallery>
+                        <div class="gallery-thumbs">
                             <?php foreach ($medias as $i => $m): ?>
-                                <button type="button"
-                                        class="gallery-thumb <?= $i === 0 ? 'active' : '' ?>"
-                                        data-src="<?= e($m['chemin']) ?>"
-                                        aria-label="Voir la photo <?= $i + 1 ?>">
-                                    <img src="<?= e($m['chemin']) ?>"
-                                         alt="Photo <?= $i + 1 ?> de <?= e($altTitre) ?>"
-                                         width="120" height="90"
-                                         loading="lazy" decoding="async">
+                                <button type="button" class="gallery-thumb <?= $i === 0 ? 'active' : '' ?>" data-src="<?= BASE_PATH ?>/public/assets/img/uploads/biens/<?= e($m['chemin']) ?>">
+                                    <img src="<?= BASE_PATH ?>/public/assets/img/uploads/biens/<?= e($m['chemin']) ?>" alt="Photo <?= $i + 1 ?>" width="120" height="90" loading="lazy">
                                 </button>
                             <?php endforeach; ?>
                         </div>
                     <?php endif; ?>
                 <?php else: ?>
-                    <div class="gallery-main">
-                        <img src="<?= e($photoPrincipal) ?>" alt="<?= e($altTitre) ?>" width="800" height="600">
+                    <div class="gallery-main" style="background:#eee; display:flex; align-items:center; justify-content:center; height:450px; border-radius:12px;">
+                        <p style="color:#888;">Aucune photo disponible</p>
                     </div>
                 <?php endif; ?>
             </div>
 
+            <!-- INFOS BIEN -->
             <div class="detail-info">
-                <span class="badge badge-<?= $transactionType === 'vente' ? 'sale' : 'rent' ?>">
-                    <?= $transactionType === 'vente' ? 'Vente' : 'Location' ?>
-                </span>
-                <?php if (!empty($bien['vedette'])): ?>
-                    <span class="badge-vedette"><i class="fas fa-star" aria-hidden="true"></i> Coup de cœur</span>
-                <?php endif; ?>
+                <!-- BADGE : VENTE ou LOCATION -->
+                <span class="status-badge <?= $isVente ? 'badge-vente' : 'badge-location' ?>">
+                        <i class="fas <?= $isVente ? 'fa-tag' : 'fa-key' ?>"></i>
+                        <?= $isVente ? 'À Vendre' : 'À Louer' ?>
+                    </span>
+                    
+                    <?php if (!empty($bien['vedette'])): ?>
+                        <span class="status-badge badge-coup-de-coeur">
+                            <i class="fas fa-star"></i> Coup de Cœur
+                        </span>
+                    <?php endif; ?>
 
-                <h1><?= e($altTitre) ?></h1>
+                <h1><?= e($bien['titre']) ?></h1>
                 <p class="detail-location">
-                    <i class="fas fa-map-pin" aria-hidden="true"></i>
-                    <?= e($bien['quartier'] ?? '') ?>, <?= e($bien['ville'] ?? '') ?>
+                    <i class="fas fa-map-pin"></i>
+                    <?= e($bien['quartier'] ?? '') ?>, <?= e($bien['ville'] ?? 'Agadir') ?>
                 </p>
+                
+                <!-- PRIX : Sans "/ mois" si c'est une vente -->
                 <p class="detail-price">
-                    <?= $prixFormate ?> DH<?= $isLocation ? ' / mois' : '' ?>
+                    <?= number_format((float)$bien['prix'], 0, ',', ' ') ?> DH
+                    <?= $isLocation ? ' / mois' : '' ?>
                 </p>
 
                 <div class="detail-features">
                     <?php if (!empty($bien['chambres'])): ?>
-                        <div><i class="fas fa-bed" aria-hidden="true"></i> <strong><?= (int)$bien['chambres'] ?></strong> chambres</div>
+                        <div><i class="fas fa-bed"></i> <strong><?= (int)$bien['chambres'] ?></strong> chambres</div>
                     <?php endif; ?>
                     <?php if (!empty($bien['salles_bain'])): ?>
-                        <div><i class="fas fa-bath" aria-hidden="true"></i> <strong><?= (int)$bien['salles_bain'] ?></strong> salles de bain</div>
+                        <div><i class="fas fa-bath"></i> <strong><?= (int)$bien['salles_bain'] ?></strong> salles de bain</div>
                     <?php endif; ?>
-                    <?php if ($surface): ?>
-                        <div><i class="fas fa-vector-square" aria-hidden="true"></i> <strong><?= (int)$surface ?></strong> m² habitables</div>
+                    <?php if (!empty($bien['surface_habitable'])): ?>
+                        <div><i class="fas fa-vector-square"></i> <strong><?= (int)$bien['surface_habitable'] ?></strong> m²</div>
                     <?php endif; ?>
-                    <?php if ($typeBien !== ''): ?>
-                        <div><i class="fas fa-tag" aria-hidden="true"></i> Type : <strong><?= e($typeBien) ?></strong></div>
-                    <?php endif; ?>
+                    <div><i class="fas fa-tag"></i> Type : <strong><?= e($bien['type_bien'] ?? '') ?></strong></div>
                 </div>
 
                 <div class="detail-actions">
                     <a href="#contact-bien" class="btn-primary">
-                        <i class="fas fa-phone-alt" aria-hidden="true"></i> Demander une visite
+                        <i class="fas fa-phone-alt"></i> Demander une visite
                     </a>
                 </div>
             </div>
         </div>
 
+        <!-- DESCRIPTION -->
         <div class="detail-section">
             <h2>Présentation de la propriété</h2>
             <div class="detail-description">
@@ -140,106 +111,124 @@ require __DIR__ . '/../partials/header.php';
             </div>
         </div>
 
+                <!-- LOCALISATION (CARTE) -->
+        <div class="detail-section">
+            <h2><i class="fas fa-map-marked-alt"></i> Localisation</h2>
+            <p style="color: var(--gray); margin-bottom: 15px;">
+                Le bien se situe à <strong><?= e($bien['quartier']) ?>, <?= e($bien['ville']) ?></strong>.
+            </p>
+            <div class="map-container">
+                <?php 
+                    // On crée la recherche basée sur le quartier et la ville
+                    $adresseMap = urlencode($bien['quartier'] . ', ' . $bien['ville'] . ', Maroc');
+                ?>
+                <iframe 
+                    width="100%" 
+                    height="350" 
+                    frameborder="0" 
+                    style="border:0; border-radius: 8px;" 
+                    src="https://maps.google.com/maps?q=<?= $adresseMap ?>&t=&z=14&ie=UTF8&iwloc=&output=embed" 
+                    allowfullscreen>
+                </iframe>
+            </div>
+        </div>
+
+        <!-- EQUIPEMENTS -->
         <?php if (!empty($equipements)): ?>
         <div class="detail-section">
-            <h2><i class="fas fa-list-ul" aria-hidden="true"></i> Équipements</h2>
+            <h2><i class="fas fa-list-ul"></i> Équipements</h2>
             <ul class="equipements-list">
                 <?php foreach ($equipements as $equip): ?>
-                    <li><i class="fas fa-check-circle" aria-hidden="true"></i> <?= e((string)$equip) ?></li>
+                    <li><i class="fas fa-check-circle"></i> <?= e((string)$equip) ?></li>
                 <?php endforeach; ?>
             </ul>
         </div>
         <?php endif; ?>
 
-        <?php if (!empty($proximites)): ?>
-        <div class="detail-section">
-            <h2><i class="fas fa-location-dot" aria-hidden="true"></i> À proximité</h2>
-            <ul class="equipements-list">
-                <?php foreach ($proximites as $p): ?>
-                    <li><i class="fas fa-map-marker-alt" aria-hidden="true"></i> <?= e((string)$p) ?></li>
-                <?php endforeach; ?>
-            </ul>
-        </div>
-        <?php endif; ?>
-
-        <div class="detail-section contact-bien" id="contact-bien">
-            <h2><i class="fas fa-pen" aria-hidden="true"></i> Vous souhaitez visiter ce bien ?</h2>
-            <p>Laissez-nous vos coordonnées, nous vous recontactons dans l'heure.</p>
-
-            <form class="contact-form" id="contactBienForm"
-                  action="<?= e(url('contact')) ?>" method="post" novalidate>
-                <input type="hidden" name="csrf_token" value="<?= e(genererCsrf()) ?>">
-                <input type="hidden" name="bien_id" value="<?= (int)$bien['id'] ?>">
-                <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
-
-                <div class="form-row-2">
-                    <div class="form-field">
-                        <label for="contact-name">Nom complet</label>
-                        <input id="contact-name" type="text" name="name" autocomplete="name" required>
-                    </div>
-                    <div class="form-field">
-                        <label for="contact-email">Email</label>
-                        <input id="contact-email" type="email" name="email" autocomplete="email" required>
-                    </div>
-                </div>
-                <div class="form-row-2">
-                    <div class="form-field">
-                        <label for="contact-phone">Téléphone</label>
-                        <input id="contact-phone" type="tel" name="phone" autocomplete="tel" inputmode="tel">
-                    </div>
-                    <div class="form-field">
-                        <label for="contact-subject">Disponibilité pour visite</label>
-                        <select id="contact-subject" name="subject" required>
-                            <option value="">Choisir…</option>
-                            <option>Cette semaine</option>
-                            <option>La semaine prochaine</option>
-                            <option>Dans les 15 jours</option>
-                            <option>À définir</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="form-field">
-                    <label for="contact-message">Message (optionnel)</label>
-                    <textarea id="contact-message" name="message" rows="3"
-                              placeholder="Bonjour, je souhaite visiter « <?= e($altTitre) ?> »."></textarea>
+        <!-- FORMULAIRE CONTACT -->
+                <!-- FORMULAIRE CONTACT -->
+        <div class="detail-section" id="contact-bien" style="background: transparent; padding: 0;">
+            
+            <div class="contact-bien-card">
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <h2 style="color: var(--nuit); font-size: 1.8rem; margin-bottom: 10px;">
+                        <i class="fas fa-pen" style="color: var(--foret);"></i> Vous souhaitez visiter ce bien ?
+                    </h2>
+                    <p style="color: var(--gray);">Laissez-nous vos coordonnées, nous vous recontactons dans l'heure.</p>
                 </div>
 
-                <button type="submit" class="btn-primary">
-                    <i class="fas fa-paper-plane" aria-hidden="true"></i> Envoyer ma demande
-                </button>
-            </form>
-        </div>
+                <form class="contact-form" id="contactBienForm" action="<?= BASE_PATH ?>/public/contact" method="POST">
+                    <input type="hidden" name="csrf_token" value="<?= e(genererCsrf()) ?>">
+                    <input type="hidden" name="bien_id" value="<?= (int)$bien['id'] ?>">
+                    <input type="hidden" name="bien_slug" value="<?= e($bien['slug'] ?? '') ?>">
+                    <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off">
+                    
+                    <div class="form-row-2">
+                        <div class="form-field">
+                            <label for="contact-name" style="color: var(--nuit);">Nom complet</label>
+                            <input id="contact-name" type="text" name="name" autocomplete="name" required placeholder="Votre nom">
+                        </div>
+                        <div class="form-field">
+                            <label for="contact-email" style="color: var(--nuit);">Email</label>
+                            <input id="contact-email" type="email" name="email" autocomplete="email" required placeholder="Votre email">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row-2">
+                        <div class="form-field">
+                            <label for="contact-phone" style="color: var(--nuit);">Téléphone</label>
+                            <input id="contact-phone" type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="Votre téléphone">
+                        </div>
+                        <div class="form-field">
+                            <label for="contact-subject" style="color: var(--nuit);">Disponibilité</label>
+                            <select id="contact-subject" name="subject" required>
+                                <option value="">Choisir…</option>
+                                <option>Cette semaine</option>
+                                <option>La semaine prochaine</option>
+                                <option>Dans les 15 jours</option>
+                                <option>À définir</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-field">
+                        <label for="contact-message" style="color: var(--nuit);">Message (optionnel)</label>
+                        <textarea id="contact-message" name="message" rows="3" placeholder="Bonjour, je souhaite visiter « <?= e($bien['titre']) ?> »."></textarea>
+                    </div>
 
-        <div class="detail-back">
-            <a href="<?= e(url('biens')) ?>" class="btn-details">
-                <i class="fas fa-arrow-left" aria-hidden="true"></i> Retour à nos biens
-            </a>
+                    <button type="submit" class="btn-primary" style="width: 100%; margin-top: 10px; padding: 16px;">
+                        <i class="fas fa-paper-plane"></i> Envoyer ma demande
+                    </button>
+                </form>
+            </div>
+            
         </div>
-    </div>
 </section>
 
-<div class="mobile-cta" role="region" aria-label="Actions rapides">
-    <a href="tel:+212XXXXXXXXX" class="btn-call">
-        <i class="fas fa-phone-alt" aria-hidden="true"></i> Appeler
+<!-- Barre CTA Mobile -->
+<div class="mobile-cta">
+    <a href="tel:+212528000000" class="btn-call">
+        <i class="fas fa-phone-alt"></i> Appeler
     </a>
     <a href="#contact-bien" class="btn-visit">
-        <i class="fas fa-envelope" aria-hidden="true"></i> Demander une visite
+        <i class="fas fa-envelope"></i> Demander une visite
     </a>
 </div>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    var main   = document.getElementById('mainImage');
-    var thumbs = document.querySelector('[data-gallery]');
-    if (!main || !thumbs) return;
-    thumbs.addEventListener('click', function (e) {
-        var btn = e.target.closest('.gallery-thumb');
-        if (!btn) return;
-        main.src = btn.dataset.src;
-        thumbs.querySelectorAll('.gallery-thumb').forEach(function (b) {
-            b.classList.toggle('active', b === btn);
+    var main = document.getElementById('mainImage');
+    var thumbs = document.querySelector('.gallery-thumbs');
+    if (main && thumbs) {
+        thumbs.addEventListener('click', function (e) {
+            var btn = e.target.closest('.gallery-thumb');
+            if (!btn) return;
+            main.src = btn.dataset.src;
+            thumbs.querySelectorAll('.gallery-thumb').forEach(function (b) {
+                b.classList.toggle('active', b === btn);
+            });
         });
-    });
+    }
 });
 </script>
 
