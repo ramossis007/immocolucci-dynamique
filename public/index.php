@@ -90,7 +90,10 @@ $routes = [
 
     'conciergerie' => ['GET' => ['BienController', 'conciergerie', 0]],
     'conciergerie/bien' => ['GET' => ['BienController', 'detailConciergerie', 1]],
-];
+
+    'emploi'        => ['GET' => ['OffreEmploiController', 'liste',  0]],
+    'emploi-detail' => ['GET' => ['OffreEmploiController', 'detail', 1]],
+    'emploi-candidature' => ['POST' => ['OffreEmploiController', 'candidature', 0]],];
 
 // ---- Helpers locaux (fermetures pour rester dans le scope) ----
 $render404 = function (): void {

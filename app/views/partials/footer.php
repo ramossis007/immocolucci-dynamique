@@ -27,6 +27,7 @@
                 <h4>Agence</h4>
                 <ul>
                     <li><a href="<?= BASE_PATH ?>/public/#about">À propos</a></li>
+                    <li><a href="<?= BASE_PATH ?>/public/emploi">Carrières / Emploi</a></li>
                     <li><a href="<?= BASE_PATH ?>/public/mentions-legales">Mentions légales</a></li>
                     <li><a href="<?= BASE_PATH ?>/public/politique-confidentialite">Politique de confidentialité</a></li>
                 </ul>

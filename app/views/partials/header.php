@@ -56,6 +56,7 @@
                 <li><a href="<?= BASE_PATH ?>/public/conciergerie">Conciergerie</a></li>
                 <li><a href="<?= BASE_PATH ?>/public/services">Services</a></li>
                 <li><a href="<?= BASE_PATH ?>/public/blog">Blog</a></li>
+                <li><a href="<?= BASE_PATH ?>/public/emploi">Carrières</a></li>
                 <li><a href="<?= BASE_PATH ?>/public/#about">À propos</a></li>
             </ul>
         </nav>
